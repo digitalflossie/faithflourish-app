@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.FaithFlourish" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#8B5CF6</item>
+        <item name="colorPrimaryDark">#1E1333</item>
+        <item name="colorAccent">#EC4899</item>
+        <item name="android:windowBackground">#F4EDF3</item>
+    </style>
+</resources>

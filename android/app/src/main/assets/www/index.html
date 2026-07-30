@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FaithFlourish — Daily Guided Growth</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase Web SDK (v10 compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- ══ STITCH HEADER ══ -->
+    <header class="app-header">
+      <button class="header-avatar" id="avatar-btn" title="View Profile" onclick="openProfileModal()">
+        FF
+      </button>
+      
+      <h1 class="header-brand">FaithFlourish</h1>
+
+      <button class="header-notification-btn" title="Notifications">
+        🔔
+      </button>
+    </header>
+
+    <!-- ══ MAIN CONTENT VIEW ══ -->
+    <main class="app-content">
+
+      <!-- ── ONBOARDING / LOGIN VIEW ── -->
+      <section id="onboarding-section" class="animate-fade-in">
+        
+        <!-- Returning User Email Login -->
+        <div id="login-form-view" class="hidden">
+          <div class="stitch-card">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-brand);">✦ Welcome Back</div>
+            <h2 class="stitch-title">Sign in to your account</h2>
+            <p class="stitch-desc">Enter your email to return to your daily faith journey.</p>
+
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email Address</label>
+              <input type="email" id="login-email" class="form-input" placeholder="e.g. david@example.com">
+            </div>
+
+            <button class="stitch-btn-pink" onclick="handleEmailLogin()">Sign In →</button>
+            <div style="height: 6px;"></div>
+            <button class="stitch-btn-pink" style="background: #f1f5f9; color: var(--text-dark);" onclick="toggleAuthView('onboarding')">New User? Create Account</button>
+          </div>
+        </div>
+
+        <!-- 3-Step Onboarding Wizard -->
+        <div id="wizard-form-view">
+          <div class="onboarding-progress-bar">
+            <div class="onboarding-progress-fill" id="wizard-progress-fill"></div>
+          </div>
+          <div class="onboarding-step-indicator" id="wizard-step-indicator">Step 1 of 3 · Identity</div>
+
+          <!-- Step 1: Personal Details -->
+          <div class="wizard-step stitch-card" id="step-1">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-brand);">✦ Step 1</div>
+            <h2 class="stitch-title">Begin Your Growth Journey</h2>
+            <p class="stitch-desc">Tell us who you are so we can personalize your daily reflections.</p>
+
+            <div class="form-group">
+              <label class="form-label" for="input-name">Full Name *</label>
+              <input type="text" id="input-name" class="form-input" placeholder="e.g. David Okon">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-email">Email Address *</label>
+              <input type="email" id="input-email" class="form-input" placeholder="e.g. david@example.com">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-phone">Phone Number (Optional)</label>
+              <input type="tel" id="input-phone" class="form-input" placeholder="+234 ...">
+            </div>
+
+            <button class="stitch-btn-pink" onclick="nextOnboardingStep(2)">Continue →</button>
+            <div style="height: 6px;"></div>
+            <button class="stitch-btn-pink" style="background: #f1f5f9; color: var(--text-dark);" onclick="toggleAuthView('login')">Already have an account? Sign In</button>
+          </div>
+
+          <!-- Step 2: Growth Focus (Multi-select) -->
+          <div class="wizard-step stitch-card hidden" id="step-2">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-brand);">✦ Step 2</div>
+            <h2 class="stitch-title">Select Growth Areas</h2>
+            <p class="stitch-desc">Choose focus areas you want to cultivate right now.</p>
+
+            <div class="focus-grid" id="focus-grid">
+              <div class="focus-card" data-value="fear" onclick="toggleFocusCard(this)">
+                <span style="font-size: 24px;">🛡️</span>
+                <span style="font-size: 13px; font-weight: 600;">Fear & Anxiety</span>
+              </div>
+              <div class="focus-card" data-value="healing" onclick="toggleFocusCard(this)">
+                <span style="font-size: 24px;">💪</span>
+                <span style="font-size: 13px; font-weight: 600;">Health & Healing</span>
+              </div>
+              <div class="focus-card" data-value="finances" onclick="toggleFocusCard(this)">
+                <span style="font-size: 24px;">🌱</span>
+                <span style="font-size: 13px; font-weight: 600;">Finances</span>
+              </div>
+              <div class="focus-card" data-value="discipline" onclick="toggleFocusCard(this)">
+                <span style="font-size: 24px;">🔄</span>
+                <span style="font-size: 13px; font-weight: 600;">Consistency</span>
+              </div>
+              <div class="focus-card" data-value="confessions" onclick="toggleFocusCard(this)">
+                <span style="font-size: 24px;">🗣️</span>
+                <span style="font-size: 13px; font-weight: 600;">Confessions</span>
+              </div>
+              <div class="focus-card" data-value="purpose" onclick="toggleFocusCard(this)">
+                <span style="font-size: 24px;">🎯</span>
+                <span style="font-size: 13px; font-weight: 600;">Purpose</span>
+              </div>
+            </div>
+
+            <button class="stitch-btn-pink" onclick="nextOnboardingStep(3)">Continue →</button>
+            <div style="height: 6px;"></div>
+            <button class="stitch-btn-pink" style="background: #f1f5f9; color: var(--text-dark);" onclick="nextOnboardingStep(1)">← Back</button>
+          </div>
+
+          <!-- Step 3: Language & Faith Level -->
+          <div class="wizard-step stitch-card hidden" id="step-3">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-brand);">✦ Step 3</div>
+            <h2 class="stitch-title">Language & Faith Level</h2>
+            <p class="stitch-desc">Help us tailor your daily devotional journey.</p>
+
+            <div class="form-group">
+              <label class="form-label" for="select-lang">Preferred Language</label>
+              <select id="select-lang" class="form-select">
+                <option value="English">English</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Portuguese">Portuguese</option>
+                <option value="Yoruba">Yoruba</option>
+                <option value="Igbo">Igbo</option>
+              </select>
+            </div>
+
+            <label class="form-label" style="margin-top: 8px;">Spiritual Walk Duration</label>
+            <div class="select-list" id="faith-level-list">
+              <div class="select-item selected" data-value="new_convert" onclick="selectFaithLevel(this)">
+                <span>🌱 Recently Born Again</span>
+                <span class="radio-circle"></span>
+              </div>
+              <div class="select-item" data-value="3_years" onclick="selectFaithLevel(this)">
+                <span>🌿 About 3 Years</span>
+                <span class="radio-circle"></span>
+              </div>
+              <div class="select-item" data-value="5_years_plus" onclick="selectFaithLevel(this)">
+                <span>🌳 5 Years+</span>
+                <span class="radio-circle"></span>
+              </div>
+            </div>
+
+            <button class="stitch-btn-pink" onclick="completeOnboardingFlow()">Enter FaithFlourish ✦</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── TAB 1: HOME SECTION (STITCH SPEC) ── -->
+      <section id="tab-home" class="animate-fade-in hidden">
+        
+        <!-- Reflection Card 1 -->
+        <div class="stitch-card">
+          <p class="stitch-desc">How our inner world shapes our external reality and faith walk.</p>
+          <button class="stitch-btn-pink" onclick="switchTab('videos')">
+            <span>▶</span> WATCH REFLECTION
+          </button>
+        </div>
+
+        <!-- Stitch Hero Card: The Path of Light -->
+        <div class="stitch-card">
+          <div class="stitch-card-image-wrap">
+            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80" alt="Nature Path" class="stitch-card-img">
+            <span class="stitch-badge-new">NEW GROWTH</span>
+            <button class="stitch-card-play-btn" onclick="playHeroInAppVideo()" title="Play Reflection">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+
+          <h2 class="stitch-title">The Path of Light</h2>
+
+          <div class="stitch-quote">
+            "Your word is a lamp for my feet, a light on my path."
+          </div>
+
+          <p class="stitch-desc">
+            A morning prayer for guidance and clarity as we navigate the complexities of modern daily life.
+          </p>
+
+          <button class="stitch-btn-pink" onclick="playHeroInAppVideo()">
+            <span>▶</span> WATCH REFLECTION
+          </button>
+        </div>
+
+        <!-- Today's Action Step & Streak -->
+        <div class="stitch-card">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-brand);">✦ Daily Action Step</div>
+          <p class="stitch-desc">You have received the Word today. Take your step in faith and mark your progress.</p>
+          <button class="stitch-btn-pink" id="action-step-btn" onclick="markStepCompleted()" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">I took my step today ✓</button>
+          
+          <div style="display: flex; align-items: center; gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(230,220,235,0.6);">
+            <span style="font-size: 32px;">🔥</span>
+            <div>
+              <div style="font-size: 22px; font-weight: 700; color: var(--text-dark);" id="home-streak-count">1</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Days Faithfulness Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Journal -->
+        <div class="stitch-card">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-brand);">✦ Daily Journal</div>
+          <textarea id="journal-input" class="form-textarea" rows="3" placeholder="Write your thoughts or prayer points..."></textarea>
+          <button class="stitch-btn-pink" onclick="saveDailyReflection()">Save Reflection</button>
+          <div id="journal-saved-msg" style="font-size: 12px; color: #059669; font-weight: 600; display: none;">✓ Reflection saved!</div>
+        </div>
+
+      </section>
+
+      <!-- ── TAB 2: VIDEOS SECTION (In-App Player) ── -->
+      <section id="tab-videos" class="animate-fade-in hidden">
+        <div style="margin-bottom: 8px;">
+          <h2 class="stitch-title">Reflection Videos ✦</h2>
+          <p class="stitch-desc">Watch in-app video teachings optimized for low bandwidth.</p>
+        </div>
+
+        <div class="videos-feed" id="videos-feed-container" style="display: flex; flex-direction: column; gap: 16px;">
+          <!-- Dynamically loaded video cards -->
+        </div>
+      </section>
+
+      <!-- ── TAB 3: COMMUNITY SECTION ── -->
+      <section id="tab-community" class="animate-fade-in hidden">
+        <div style="margin-bottom: 8px;">
+          <h2 class="stitch-title">Faith Community ✦</h2>
+          <p class="stitch-desc">Share testimonies and pray for brothers and sisters.</p>
+        </div>
+
+        <div class="stitch-card" style="padding: 16px;">
+          <textarea id="community-post-input" class="form-textarea" rows="3" placeholder="Share a prayer request or testimony..."></textarea>
+          <button class="stitch-btn-pink" style="margin-top: 8px;" onclick="handleCommunityPost()">Post to Wall</button>
+        </div>
+
+        <div id="community-feed-list" style="display: flex; flex-direction: column; gap: 14px; margin-top: 14px;">
+          <!-- Community feed rendered dynamically -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ══ STITCH BOTTOM NAVIGATION (3 TABS) ══ -->
+    <nav class="bottom-nav">
+      <button class="nav-tab active" id="nav-home" onclick="switchTab('home')">
+        <div class="nav-icon-box">
+          <span class="nav-icon">🏠</span>
+        </div>
+        <span class="nav-label">Home</span>
+      </button>
+
+      <button class="nav-tab nav-tab-center" id="nav-videos" onclick="switchTab('videos')">
+        <div class="center-video-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <span class="center-video-label">VIDEOS</span>
+      </button>
+
+      <button class="nav-tab" id="nav-community" onclick="switchTab('community')">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Community</span>
+      </button>
+    </nav>
+
+    <!-- ══ PROFILE MODAL ══ -->
+    <div class="modal-backdrop" id="profile-modal">
+      <div class="modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="font-family: var(--font-serif); font-size: 20px; color: var(--purple-deep);">Your Profile</h3>
+          <button style="background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted);" onclick="closeProfileModal()">✕</button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 18px;">
+          <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;" id="profile-modal-avatar">FF</div>
+          <h4 style="font-size: 17px; font-weight: 700; color: var(--text-dark);" id="profile-modal-name">User Name</h4>
+          <p style="font-size: 13px; color: var(--text-muted);" id="profile-modal-email">email@example.com</p>
+        </div>
+
+        <div style="background: #fdf6fa; padding: 14px; border-radius: 16px; margin-bottom: 16px; font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-muted);">Faith Level:</span>
+            <span style="font-weight: 600; color: var(--purple-deep);" id="profile-modal-faith">Growing</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-muted);">Language:</span>
+            <span style="font-weight: 600; color: var(--purple-deep);" id="profile-modal-lang">English</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Current Streak:</span>
+            <span style="font-weight: 600; color: #ec4899;" id="profile-modal-streak">1 Days</span>
+          </div>
+        </div>
+
+        <button class="stitch-btn-pink" style="background: #f1f5f9; color: var(--text-dark);" onclick="handleSignOut()">Sign Out</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>

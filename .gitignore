@@ -1,0 +1,16 @@
+# Gradle & Android build temporaries
+.gradle/
+build/
+android/.gradle/
+android/app/build/
+android_tmp/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Include final APK deliverable at root
+!FaithFlourish.apk
