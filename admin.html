@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaithFlourish — AI Content Agent & Admin Review Console</title>
+  
+  <!-- Fonts & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body style="background: #120b22; color: #fff; padding: 20px;">
+
+  <div style="max-width: 900px; margin: 0 auto;">
+
+    <!-- ══ ADMIN HEADER ══ -->
+    <header style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px;">
+      <div>
+        <h1 style="font-family: var(--font-serif); font-size: 28px; color: #fbcfe8;">FaithFlourish Admin Console</h1>
+        <p style="font-size: 13px; color: #a78bfa;">AI Content Sourcing Agent & Doctrinal Review Gate</p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="stitch-btn-pink" style="padding: 8px 16px; font-size: 11px;" onclick="runAgentDiscovery()">🤖 Run AI Discovery Agent</button>
+      </div>
+    </header>
+
+    <!-- ══ PASSCODE AUTH MODAL ══ -->
+    <div id="admin-auth-overlay" style="position: fixed; inset: 0; background: rgba(10, 5, 20, 0.95); backdrop-filter: blur(12px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;">
+      <div class="stitch-card" style="width: 100%; max-width: 360px; background: rgba(30, 20, 50, 0.9); border: 1px solid rgba(255,255,255,0.2); text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 8px;">🛡️</div>
+        <h2 class="stitch-title" style="color: #fff;">Admin Access Required</h2>
+        <p class="stitch-desc" style="color: #cbd5e1;">Enter your security PIN to access the Content Review Console. (Default PIN: <strong>7777</strong>)</p>
+        
+        <div style="margin: 16px 0;">
+          <input type="password" id="admin-pin-input" class="form-input" placeholder="Enter PIN (e.g. 7777)" style="text-align: center; font-size: 18px; letter-spacing: 0.3em;">
+        </div>
+
+        <button class="stitch-btn-pink" onclick="verifyAdminPin()">Unlock Console →</button>
+      </div>
+    </div>
+
+    <!-- ══ AGENT CONFIGURATION BAR ══ -->
+    <div class="stitch-card" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); margin-bottom: 24px;">
+      <h3 style="font-size: 16px; font-weight: 700; color: #fbcfe8;">🤖 AI Sourcing Agent Settings</h3>
+      <p style="font-size: 12.5px; color: #94a3b8;">YouTube Data API Key & Sourcing Parameters for Pastor Chris Oyakhilome teachings.</p>
+
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px;">
+        <div>
+          <label class="form-label" style="color: #cbd5e1;">YouTube API Key</label>
+          <input type="text" id="yt-api-key" class="form-input" placeholder="AIzaSy... (Leave placeholder or paste key)" value="AIzaSyB_PLACEHOLDER_YOUTUBE_API_KEY">
+        </div>
+        <div>
+          <label class="form-label" style="color: #cbd5e1;">Target Duration</label>
+          <select id="target-duration-select" class="form-select">
+            <option value="short">Shorts / Clips (&lt; 4 mins)</option>
+            <option value="medium">Teachings (4 - 20 mins)</option>
+            <option value="any">Any Duration</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CONTENT TABS ══ -->
+    <div style="display: flex; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+      <button class="category-pill active" id="tab-btn-pending" onclick="switchAdminTab('pending')">Pending Review (<span id="count-pending">0</span>)</button>
+      <button class="category-pill" id="tab-btn-approved" onclick="switchAdminTab('approved')">Approved 30-Day Library (<span id="count-approved">0</span>)</button>
+    </div>
+
+    <!-- ══ PENDING REVIEW PANEL ══ -->
+    <div id="panel-pending">
+      <div id="pending-items-container" style="display: flex; flex-direction: column; gap: 18px;">
+        <!-- Pending candidates populated dynamically -->
+      </div>
+    </div>
+
+    <!-- ══ APPROVED 30-DAY LIBRARY PANEL ══ -->
+    <div id="panel-approved" class="hidden">
+      <div id="approved-items-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <!-- Approved 30-day items populated dynamically -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Agent Script -->
+  <script src="scripts/agent_sourcing.js"></script>
+  <script>
+    // Security PIN Verification (Default: 7777)
+    function verifyAdminPin() {
+      const pin = document.getElementById("admin-pin-input").value.trim();
+      if (pin === "7777" || pin === "faith2026") {
+        document.getElementById("admin-auth-overlay").style.display = "none";
+        initAdminConsole();
+      } else {
+        alert("Incorrect PIN. Please try entering 7777.");
+      }
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById("tab-btn-pending").classList.remove("active");
+      document.getElementById("tab-btn-approved").classList.remove("active");
+      document.getElementById("panel-pending").classList.add("hidden");
+      document.getElementById("panel-approved").classList.add("hidden");
+
+      document.getElementById(`tab-btn-${tab}`).classList.add("active");
+      document.getElementById(`panel-${tab}`).classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>

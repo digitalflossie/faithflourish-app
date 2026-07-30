@@ -50,7 +50,7 @@ let activeVideoCategoryFilter = 'all';
 // Official Pastor Chris Oyakhilome Video Database Categorized by Growth Tags
 const pastorChrisVideos = [
   // Fear & Anxiety
-  { id: "v_fear_1", category: "fear", categoryLabel: "Fear & Anxiety", title: "Overcoming Fear & Walking in Boldness", speaker: "Pastor Chris Oyakhilome", youtubeId: "FogA_-xnUI", isShort: true },
+  { id: "v_fear_1", category: "fear", categoryLabel: "Fear & Anxiety", title: "Overcoming Fear & Walking in Boldness", speaker: "Pastor Chris Oyakhilome", youtubeId: "FogA_-xnUI", isShort: true, verse: "For God has not given us a spirit of fear, but of power and of love and of a sound mind.", ref: "2 Timothy 1:7" },
   { id: "v_fear_2", category: "fear", categoryLabel: "Fear & Anxiety", title: "Refuse Fear: Peace That Passes Understanding", speaker: "Pastor Chris Oyakhilome", youtubeId: "76FmPKu4uLI", isShort: true },
   { id: "v_fear_3", category: "fear", categoryLabel: "Fear & Anxiety", title: "Living Fearless in a Troubled World", speaker: "Pastor Chris Oyakhilome", youtubeId: "zlZaIKbXNUI", isShort: true },
   { id: "v_fear_4", category: "fear", categoryLabel: "Fear & Anxiety", title: "Fear Has No Power Over You", speaker: "Pastor Chris Oyakhilome", youtubeId: "LT4GRFcVZIA", isShort: true },
@@ -58,7 +58,7 @@ const pastorChrisVideos = [
   { id: "v_fear_6", category: "fear", categoryLabel: "Fear & Anxiety", title: "Conquering Anxiety Through Faith & Meditation", speaker: "Pastor Chris Oyakhilome", youtubeId: "sPZykrylSuA", isShort: false },
 
   // Health & Healing
-  { id: "v_heal_1", category: "healing", categoryLabel: "Health & Healing", title: "Divine Healing & Health Is Your Right", speaker: "Pastor Chris Oyakhilome", youtubeId: "4VECRvjseLo", isShort: true },
+  { id: "v_heal_1", category: "healing", categoryLabel: "Health & Healing", title: "Divine Healing & Health Is Your Right", speaker: "Pastor Chris Oyakhilome", youtubeId: "4VECRvjseLo", isShort: true, verse: "By His stripes, you were healed.", ref: "1 Peter 2:24" },
   { id: "v_heal_2", category: "healing", categoryLabel: "Health & Healing", title: "Speaking Life to Your Body Daily", speaker: "Pastor Chris Oyakhilome", youtubeId: "Kud9qLHd9U0", isShort: true },
   { id: "v_heal_3", category: "healing", categoryLabel: "Health & Healing", title: "The Healing Power of the Word", speaker: "Pastor Chris Oyakhilome", youtubeId: "zaVqsuSETtI", isShort: true },
   { id: "v_heal_4", category: "healing", categoryLabel: "Health & Healing", title: "Walking in Supernatural Health", speaker: "Pastor Chris Oyakhilome", youtubeId: "eL4QxxehKwk", isShort: true },
@@ -67,7 +67,7 @@ const pastorChrisVideos = [
   { id: "v_heal_7", category: "healing", categoryLabel: "Health & Healing", title: "The Anointing That Heals All Sickness", speaker: "Pastor Chris Oyakhilome", youtubeId: "UVuD9X0MJsU", isShort: false },
 
   // Finances & Provision
-  { id: "v_fin_1", category: "finances", categoryLabel: "Finances & Provision", title: "Kingdom Wealth & Financial Prosperity", speaker: "Pastor Chris Oyakhilome", youtubeId: "REPtPENvBjg", isShort: false },
+  { id: "v_fin_1", category: "finances", categoryLabel: "Finances & Provision", title: "Kingdom Wealth & Financial Prosperity", speaker: "Pastor Chris Oyakhilome", youtubeId: "REPtPENvBjg", isShort: false, verse: "And God is able to make all grace abound toward you.", ref: "2 Corinthians 9:8" },
   { id: "v_fin_2", category: "finances", categoryLabel: "Finances & Provision", title: "Principles of Supernatural Abundance", speaker: "Pastor Chris Oyakhilome", youtubeId: "LXmnvlg8TIk", isShort: false },
   { id: "v_fin_3", category: "finances", categoryLabel: "Finances & Provision", title: "Activating Financial Blessings Through Faith", speaker: "Pastor Chris Oyakhilome", youtubeId: "kyEF8HeWA5s", isShort: false },
   { id: "v_fin_4", category: "finances", categoryLabel: "Finances & Provision", title: "The Law of Seedtime & Harvest", speaker: "Pastor Chris Oyakhilome", youtubeId: "NAsdQhs-zGk", isShort: false },
@@ -270,7 +270,6 @@ function showAppMain() {
   document.getElementById("avatar-btn").textContent = initials;
   document.getElementById("home-streak-count").textContent = currentUser.streak;
 
-  // Filter video feed to match user's selected growth focus if available
   if (currentUser.growthFocus && currentUser.growthFocus.length > 0) {
     activeVideoCategoryFilter = currentUser.growthFocus[0];
   } else {
@@ -295,7 +294,19 @@ function switchTab(tabName) {
   document.getElementById(`nav-${tabName}`).classList.add("active");
 }
 
-// 6. PASTOR CHRIS VIDEO FEED & FILTERING
+function getApprovedVideos() {
+  const savedAdmin = localStorage.getItem("faithflourish_admin_content");
+  if (savedAdmin) {
+    try {
+      const parsed = JSON.parse(savedAdmin);
+      const approved = parsed.filter(v => v.status === "approved");
+      if (approved.length > 0) return approved;
+    } catch(e) {}
+  }
+  return pastorChrisVideos;
+}
+
+// PASTOR CHRIS VIDEO FEED & FILTERING
 function renderCategoryFilterPills() {
   const container = document.getElementById("video-category-pills");
   if (!container) return;
@@ -328,10 +339,11 @@ function renderVideoFeed() {
   if (!container) return;
 
   container.innerHTML = "";
+  const allApproved = getApprovedVideos();
 
-  let filtered = pastorChrisVideos;
+  let filtered = allApproved;
   if (activeVideoCategoryFilter !== 'all') {
-    filtered = pastorChrisVideos.filter(v => v.category === activeVideoCategoryFilter);
+    filtered = allApproved.filter(v => (v.category === activeVideoCategoryFilter || (v.tags && v.tags.includes(activeVideoCategoryFilter))));
   }
 
   filtered.forEach(vid => {
@@ -341,13 +353,13 @@ function renderVideoFeed() {
     card.innerHTML = `
       <div class="stitch-card-image-wrap" id="thumb-wrap-${vid.id}">
         <img src="${thumbnail}" alt="${vid.title}" class="stitch-card-img" onerror="this.src='https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80'">
-        <span class="stitch-badge-new">${vid.categoryLabel}</span>
+        <span class="stitch-badge-new">${vid.categoryLabel || 'PASTOR CHRIS'}</span>
         <button class="stitch-card-play-btn" onclick="playInAppVideo('${vid.id}', '${vid.youtubeId}')" title="Play Video">
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
       </div>
       <h3 class="stitch-title">${vid.title}</h3>
-      <div style="font-size: 13px; color: var(--purple-brand); font-weight: 600;">✦ ${vid.speaker}</div>
+      <div style="font-size: 13px; color: var(--purple-brand); font-weight: 600;">✦ ${vid.speaker || 'Pastor Chris Oyakhilome'}</div>
       <button class="stitch-btn-pink" onclick="playInAppVideo('${vid.id}', '${vid.youtubeId}')">
         <span>▶</span> WATCH REFLECTION
       </button>
@@ -358,10 +370,10 @@ function renderVideoFeed() {
 
 function playHeroInAppVideo() {
   switchTab("videos");
-  // Select first video in user's active growth focus or default video
-  let targetVid = pastorChrisVideos[0];
+  const allApproved = getApprovedVideos();
+  let targetVid = allApproved[0];
   if (currentUser.growthFocus && currentUser.growthFocus.length > 0) {
-    const matched = pastorChrisVideos.find(v => v.category === currentUser.growthFocus[0]);
+    const matched = allApproved.find(v => v.category === currentUser.growthFocus[0]);
     if (matched) targetVid = matched;
   }
   setTimeout(() => {
