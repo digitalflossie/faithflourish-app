@@ -117,10 +117,6 @@
                 <span style="font-size: 24px;">🗣️</span>
                 <span style="font-size: 13px; font-weight: 600;">Confessions</span>
               </div>
-              <div class="focus-card" data-value="purpose" onclick="toggleFocusCard(this)">
-                <span style="font-size: 24px;">🎯</span>
-                <span style="font-size: 13px; font-weight: 600;">Purpose</span>
-              </div>
             </div>
 
             <button class="stitch-btn-pink" onclick="nextOnboardingStep(3)">Continue →</button>
@@ -174,7 +170,7 @@
         <!-- Reflection Card 1 -->
         <div class="stitch-card">
           <p class="stitch-desc">How our inner world shapes our external reality and faith walk.</p>
-          <button class="stitch-btn-pink" onclick="switchTab('videos')">
+          <button class="stitch-btn-pink" onclick="playHeroInAppVideo()">
             <span>▶</span> WATCH REFLECTION
           </button>
         </div>
@@ -182,8 +178,8 @@
         <!-- Stitch Hero Card: The Path of Light -->
         <div class="stitch-card">
           <div class="stitch-card-image-wrap">
-            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80" alt="Nature Path" class="stitch-card-img">
-            <span class="stitch-badge-new">NEW GROWTH</span>
+            <img src="https://img.youtube.com/vi/FogA_-xnUI/hqdefault.jpg" alt="Pastor Chris Teaching" class="stitch-card-img" onerror="this.src='https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80'">
+            <span class="stitch-badge-new">PASTOR CHRIS OYAKHILOME</span>
             <button class="stitch-card-play-btn" onclick="playHeroInAppVideo()" title="Play Reflection">
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </button>
@@ -196,7 +192,7 @@
           </div>
 
           <p class="stitch-desc">
-            A morning prayer for guidance and clarity as we navigate the complexities of modern daily life.
+            A morning prayer and word for guidance and clarity as we navigate daily life in victory.
           </p>
 
           <button class="stitch-btn-pink" onclick="playHeroInAppVideo()">
@@ -229,15 +225,18 @@
 
       </section>
 
-      <!-- ── TAB 2: VIDEOS SECTION (In-App Player) ── -->
+      <!-- ── TAB 2: VIDEOS SECTION (Pastor Chris Feed) ── -->
       <section id="tab-videos" class="animate-fade-in hidden">
         <div style="margin-bottom: 8px;">
-          <h2 class="stitch-title">Reflection Videos ✦</h2>
-          <p class="stitch-desc">Watch in-app video teachings optimized for low bandwidth.</p>
+          <h2 class="stitch-title">Pastor Chris Teachings ✦</h2>
+          <p class="stitch-desc">Watch in-app video teachings tailored to your growth areas.</p>
         </div>
 
+        <!-- Category Filter Pills -->
+        <div class="category-pills-wrap" id="video-category-pills"></div>
+
         <div class="videos-feed" id="videos-feed-container" style="display: flex; flex-direction: column; gap: 16px;">
-          <!-- Dynamically loaded video cards -->
+          <!-- Dynamically loaded Pastor Chris video cards -->
         </div>
       </section>
 

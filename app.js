@@ -35,7 +35,7 @@ let currentUser = {
   name: "",
   email: "",
   phone: "",
-  growthFocus: [],
+  growthFocus: ["fear", "healing"], // Default initial focus
   language: "English",
   faithLevel: "new_convert",
   streak: 1,
@@ -45,36 +45,48 @@ let currentUser = {
 
 let currentTab = 'home';
 let currentStep = 1;
+let activeVideoCategoryFilter = 'all';
 
-// Curated Video Feed Data (In-App Playback)
-const videoFeedData = [
-  {
-    id: "vid-1",
-    title: "The Path of Light: Morning Reflection",
-    speaker: "FaithFlourish Daily",
-    duration: "08:30",
-    badge: "NEW GROWTH",
-    youtubeId: "5qap5aO4i9A",
-    thumbnail: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "vid-2",
-    title: "Overcoming Fear & Anxiety Through Scriptural Confessions",
-    speaker: "Pastor Chris Oyakhilome",
-    duration: "15:20",
-    badge: "Mind & Peace",
-    youtubeId: "3tmd-ClpJxA",
-    thumbnail: "https://images.unsplash.com/photo-1499209974431-9dac3ea0027f?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "vid-3",
-    title: "Understanding Your Inheritance in Christ",
-    speaker: "Pastor Chris Oyakhilome",
-    duration: "12:45",
-    badge: "Faith & Word",
-    youtubeId: "YQHsXMglC9A",
-    thumbnail: "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=800&q=80"
-  }
+// Official Pastor Chris Oyakhilome Video Database Categorized by Growth Tags
+const pastorChrisVideos = [
+  // Fear & Anxiety
+  { id: "v_fear_1", category: "fear", categoryLabel: "Fear & Anxiety", title: "Overcoming Fear & Walking in Boldness", speaker: "Pastor Chris Oyakhilome", youtubeId: "FogA_-xnUI", isShort: true },
+  { id: "v_fear_2", category: "fear", categoryLabel: "Fear & Anxiety", title: "Refuse Fear: Peace That Passes Understanding", speaker: "Pastor Chris Oyakhilome", youtubeId: "76FmPKu4uLI", isShort: true },
+  { id: "v_fear_3", category: "fear", categoryLabel: "Fear & Anxiety", title: "Living Fearless in a Troubled World", speaker: "Pastor Chris Oyakhilome", youtubeId: "zlZaIKbXNUI", isShort: true },
+  { id: "v_fear_4", category: "fear", categoryLabel: "Fear & Anxiety", title: "Fear Has No Power Over You", speaker: "Pastor Chris Oyakhilome", youtubeId: "LT4GRFcVZIA", isShort: true },
+  { id: "v_fear_5", category: "fear", categoryLabel: "Fear & Anxiety", title: "The Spirit of Power, Love & Sound Mind", speaker: "Pastor Chris Oyakhilome", youtubeId: "y0dGW9BkVYA", isShort: true },
+  { id: "v_fear_6", category: "fear", categoryLabel: "Fear & Anxiety", title: "Conquering Anxiety Through Faith & Meditation", speaker: "Pastor Chris Oyakhilome", youtubeId: "sPZykrylSuA", isShort: false },
+
+  // Health & Healing
+  { id: "v_heal_1", category: "healing", categoryLabel: "Health & Healing", title: "Divine Healing & Health Is Your Right", speaker: "Pastor Chris Oyakhilome", youtubeId: "4VECRvjseLo", isShort: true },
+  { id: "v_heal_2", category: "healing", categoryLabel: "Health & Healing", title: "Speaking Life to Your Body Daily", speaker: "Pastor Chris Oyakhilome", youtubeId: "Kud9qLHd9U0", isShort: true },
+  { id: "v_heal_3", category: "healing", categoryLabel: "Health & Healing", title: "The Healing Power of the Word", speaker: "Pastor Chris Oyakhilome", youtubeId: "zaVqsuSETtI", isShort: true },
+  { id: "v_heal_4", category: "healing", categoryLabel: "Health & Healing", title: "Walking in Supernatural Health", speaker: "Pastor Chris Oyakhilome", youtubeId: "eL4QxxehKwk", isShort: true },
+  { id: "v_heal_5", category: "healing", categoryLabel: "Health & Healing", title: "Faith for Healing & Restoration", speaker: "Pastor Chris Oyakhilome", youtubeId: "fgQmGfPI6gs", isShort: false },
+  { id: "v_heal_6", category: "healing", categoryLabel: "Health & Healing", title: "Healing School Teaching & Ministration", speaker: "Pastor Chris Oyakhilome", youtubeId: "yAlSYJ3K3Ag", isShort: false },
+  { id: "v_heal_7", category: "healing", categoryLabel: "Health & Healing", title: "The Anointing That Heals All Sickness", speaker: "Pastor Chris Oyakhilome", youtubeId: "UVuD9X0MJsU", isShort: false },
+
+  // Finances & Provision
+  { id: "v_fin_1", category: "finances", categoryLabel: "Finances & Provision", title: "Kingdom Wealth & Financial Prosperity", speaker: "Pastor Chris Oyakhilome", youtubeId: "REPtPENvBjg", isShort: false },
+  { id: "v_fin_2", category: "finances", categoryLabel: "Finances & Provision", title: "Principles of Supernatural Abundance", speaker: "Pastor Chris Oyakhilome", youtubeId: "LXmnvlg8TIk", isShort: false },
+  { id: "v_fin_3", category: "finances", categoryLabel: "Finances & Provision", title: "Activating Financial Blessings Through Faith", speaker: "Pastor Chris Oyakhilome", youtubeId: "kyEF8HeWA5s", isShort: false },
+  { id: "v_fin_4", category: "finances", categoryLabel: "Finances & Provision", title: "The Law of Seedtime & Harvest", speaker: "Pastor Chris Oyakhilome", youtubeId: "NAsdQhs-zGk", isShort: false },
+  { id: "v_fin_5", category: "finances", categoryLabel: "Finances & Provision", title: "Understanding God's Financial Covenant", speaker: "Pastor Chris Oyakhilome", youtubeId: "3Q3nsbWHw1A", isShort: false },
+  { id: "v_fin_6", category: "finances", categoryLabel: "Finances & Provision", title: "Walking in Financial Favor & Increase", speaker: "Pastor Chris Oyakhilome", youtubeId: "bNwXbTJb5LE", isShort: false },
+
+  // Consistency & Discipline
+  { id: "v_disc_1", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Building Spiritual Discipline & Consistency", speaker: "Pastor Chris Oyakhilome", youtubeId: "R4cF_dXF6V0", isShort: false },
+  { id: "v_disc_2", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Daily Walk With the Holy Spirit", speaker: "Pastor Chris Oyakhilome", youtubeId: "IZSmoEF5Sgk", isShort: false },
+  { id: "v_disc_3", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Focus & Spiritual Authority in Prayer", speaker: "Pastor Chris Oyakhilome", youtubeId: "BitfNbHoW7c", isShort: false },
+  { id: "v_disc_4", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Developing Strong Devotional Habits", speaker: "Pastor Chris Oyakhilome", youtubeId: "BcaHl0WZm6g", isShort: false },
+  { id: "v_disc_5", category: "discipline", categoryLabel: "Consistency & Discipline", title: "The Power of Constant Meditation", speaker: "Pastor Chris Oyakhilome", youtubeId: "mM9W9lX9ZoU", isShort: false },
+  { id: "v_disc_6", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Staying Constant in Faith & Prayer", speaker: "Pastor Chris Oyakhilome", youtubeId: "sClurtZVaK4", isShort: false },
+  { id: "v_disc_7", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Cultivating Spiritual Discipline Daily", speaker: "Pastor Chris Oyakhilome", youtubeId: "fkoQ9vhdfR8", isShort: false },
+  { id: "v_disc_8", category: "discipline", categoryLabel: "Consistency & Discipline", title: "Unwavering Consistency in God's Word", speaker: "Pastor Chris Oyakhilome", youtubeId: "E2b86wRdX88", isShort: false },
+
+  // Success & Confession
+  { id: "v_conf_1", category: "confessions", categoryLabel: "Success & Confession", title: "Powerful Faith Confessions for Daily Success", speaker: "Pastor Chris Oyakhilome", youtubeId: "LPsFNcDC4i4", isShort: false },
+  { id: "v_conf_2", category: "confessions", categoryLabel: "Success & Confession", title: "Creative Confessions & Kingdom Success", speaker: "Pastor Chris Oyakhilome", youtubeId: "tGFAfNIy8zE", isShort: false }
 ];
 
 let communityPosts = [
@@ -83,14 +95,14 @@ let communityPosts = [
     author: "Grace A.",
     initials: "GA",
     time: "2 hours ago",
-    content: "Praise God! I prayed over my career exams yesterday using today's confession, and I received my distinction results today!"
+    content: "Praise God! I prayed over my career exams yesterday using Pastor Chris's teaching on faith confessions, and I received my distinction results today!"
   },
   {
     id: "p2",
     author: "Emmanuel K.",
     initials: "EK",
     time: "5 hours ago",
-    content: "Please join me in prayer for my mother's complete health restoration. Standing firm on Isaiah 53:5."
+    content: "Please join me in prayer for my mother's complete health restoration. Standing firm on Pastor Chris's healing confessions and Isaiah 53:5."
   }
 ];
 
@@ -98,6 +110,7 @@ let communityPosts = [
 document.addEventListener("DOMContentLoaded", () => {
   loadLocalState();
   setupAuthStateObserver();
+  renderCategoryFilterPills();
   renderVideoFeed();
   renderCommunityFeed();
 });
@@ -210,6 +223,7 @@ function nextOnboardingStep(step) {
 function toggleFocusCard(card) {
   card.classList.toggle("selected");
   const value = card.getAttribute("data-value");
+  if (!currentUser.growthFocus) currentUser.growthFocus = [];
   if (currentUser.growthFocus.includes(value)) {
     currentUser.growthFocus = currentUser.growthFocus.filter(item => item !== value);
   } else {
@@ -255,6 +269,15 @@ function showAppMain() {
   const initials = getInitials(currentUser.name);
   document.getElementById("avatar-btn").textContent = initials;
   document.getElementById("home-streak-count").textContent = currentUser.streak;
+
+  // Filter video feed to match user's selected growth focus if available
+  if (currentUser.growthFocus && currentUser.growthFocus.length > 0) {
+    activeVideoCategoryFilter = currentUser.growthFocus[0];
+  } else {
+    activeVideoCategoryFilter = 'all';
+  }
+  renderCategoryFilterPills();
+  renderVideoFeed();
 }
 
 function switchTab(tabName) {
@@ -272,23 +295,59 @@ function switchTab(tabName) {
   document.getElementById(`nav-${tabName}`).classList.add("active");
 }
 
+// 6. PASTOR CHRIS VIDEO FEED & FILTERING
+function renderCategoryFilterPills() {
+  const container = document.getElementById("video-category-pills");
+  if (!container) return;
+
+  const categories = [
+    { id: "all", label: "All Clips" },
+    { id: "fear", label: "Fear / Anxiety" },
+    { id: "healing", label: "Health / Healing" },
+    { id: "finances", label: "Finances" },
+    { id: "discipline", label: "Consistency" },
+    { id: "confessions", label: "Confessions" }
+  ];
+
+  container.innerHTML = "";
+  categories.forEach(cat => {
+    const pill = document.createElement("button");
+    pill.className = `category-pill ${activeVideoCategoryFilter === cat.id ? 'active' : ''}`;
+    pill.textContent = cat.label;
+    pill.onclick = () => {
+      activeVideoCategoryFilter = cat.id;
+      renderCategoryFilterPills();
+      renderVideoFeed();
+    };
+    container.appendChild(pill);
+  });
+}
+
 function renderVideoFeed() {
   const container = document.getElementById("videos-feed-container");
+  if (!container) return;
+
   container.innerHTML = "";
 
-  videoFeedData.forEach(vid => {
+  let filtered = pastorChrisVideos;
+  if (activeVideoCategoryFilter !== 'all') {
+    filtered = pastorChrisVideos.filter(v => v.category === activeVideoCategoryFilter);
+  }
+
+  filtered.forEach(vid => {
+    const thumbnail = `https://img.youtube.com/vi/${vid.youtubeId}/hqdefault.jpg`;
     const card = document.createElement("div");
     card.className = "stitch-card";
     card.innerHTML = `
       <div class="stitch-card-image-wrap" id="thumb-wrap-${vid.id}">
-        <img src="${vid.thumbnail}" alt="${vid.title}" class="stitch-card-img">
-        <span class="stitch-badge-new">${vid.badge}</span>
+        <img src="${thumbnail}" alt="${vid.title}" class="stitch-card-img" onerror="this.src='https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80'">
+        <span class="stitch-badge-new">${vid.categoryLabel}</span>
         <button class="stitch-card-play-btn" onclick="playInAppVideo('${vid.id}', '${vid.youtubeId}')" title="Play Video">
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
       </div>
       <h3 class="stitch-title">${vid.title}</h3>
-      <div style="font-size: 13px; color: var(--purple-brand); font-weight: 600;">✦ ${vid.speaker} (${vid.duration})</div>
+      <div style="font-size: 13px; color: var(--purple-brand); font-weight: 600;">✦ ${vid.speaker}</div>
       <button class="stitch-btn-pink" onclick="playInAppVideo('${vid.id}', '${vid.youtubeId}')">
         <span>▶</span> WATCH REFLECTION
       </button>
@@ -299,9 +358,15 @@ function renderVideoFeed() {
 
 function playHeroInAppVideo() {
   switchTab("videos");
+  // Select first video in user's active growth focus or default video
+  let targetVid = pastorChrisVideos[0];
+  if (currentUser.growthFocus && currentUser.growthFocus.length > 0) {
+    const matched = pastorChrisVideos.find(v => v.category === currentUser.growthFocus[0]);
+    if (matched) targetVid = matched;
+  }
   setTimeout(() => {
-    playInAppVideo("vid-1", "5qap5aO4i9A");
-  }, 100);
+    playInAppVideo(targetVid.id, targetVid.youtubeId);
+  }, 150);
 }
 
 function playInAppVideo(containerId, youtubeId) {
@@ -309,8 +374,8 @@ function playInAppVideo(containerId, youtubeId) {
   if (thumbWrap) {
     thumbWrap.innerHTML = `
       <iframe style="width:100%; height:100%; border:none; border-radius:20px;" 
-        src="https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0" 
-        title="In-App Faith Video" 
+        src="https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0&modestbranding=1" 
+        title="Pastor Chris Oyakhilome Teaching" 
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
         allowfullscreen>
       </iframe>
@@ -358,6 +423,7 @@ function saveDailyReflection() {
 
 function renderCommunityFeed() {
   const list = document.getElementById("community-feed-list");
+  if (!list) return;
   list.innerHTML = "";
 
   communityPosts.forEach(post => {
