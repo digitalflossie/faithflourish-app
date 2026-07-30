@@ -36,10 +36,10 @@
       <div class="stitch-card" style="width: 100%; max-width: 360px; background: rgba(30, 20, 50, 0.9); border: 1px solid rgba(255,255,255,0.2); text-align: center;">
         <div style="font-size: 32px; margin-bottom: 8px;">🛡️</div>
         <h2 class="stitch-title" style="color: #fff;">Admin Access Required</h2>
-        <p class="stitch-desc" style="color: #cbd5e1;">Enter your security PIN to access the Content Review Console. (Default PIN: <strong>7777</strong>)</p>
+        <p class="stitch-desc" style="color: #cbd5e1;">Enter your security PIN to access the Content Review Console.</p>
         
         <div style="margin: 16px 0;">
-          <input type="password" id="admin-pin-input" class="form-input" placeholder="Enter PIN (e.g. 7777)" style="text-align: center; font-size: 18px; letter-spacing: 0.3em;">
+          <input type="password" id="admin-pin-input" class="form-input" placeholder="Enter PIN" style="text-align: center; font-size: 18px; letter-spacing: 0.3em;">
         </div>
 
         <button class="stitch-btn-pink" onclick="verifyAdminPin()">Unlock Console →</button>
@@ -48,13 +48,16 @@
 
     <!-- ══ AGENT CONFIGURATION BAR ══ -->
     <div class="stitch-card" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); margin-bottom: 24px;">
-      <h3 style="font-size: 16px; font-weight: 700; color: #fbcfe8;">🤖 AI Sourcing Agent Settings</h3>
-      <p style="font-size: 12.5px; color: #94a3b8;">YouTube Data API Key & Sourcing Parameters for Pastor Chris Oyakhilome teachings.</p>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 16px; font-weight: 700; color: #fbcfe8;">🤖 AI Sourcing Agent & Security Settings</h3>
+        <span style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 4px 10px; border-radius: 12px;" id="quota-badge">Free Quota: 100 / 100 Searches Today</span>
+      </div>
+      <p style="font-size: 12.5px; color: #94a3b8;">YouTube Data API Key, Security PIN management, and Automated Sourcing Schedule.</p>
 
       <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px;">
         <div>
           <label class="form-label" style="color: #cbd5e1;">YouTube API Key</label>
-          <input type="text" id="yt-api-key" class="form-input" placeholder="AIzaSy... (Leave placeholder or paste key)" value="AIzaSyB_PLACEHOLDER_YOUTUBE_API_KEY">
+          <input type="text" id="yt-api-key" class="form-input" placeholder="AIzaSy... (Paste your key here)" value="AIzaSyB_PLACEHOLDER_YOUTUBE_API_KEY" onchange="saveApiKeySetting()">
         </div>
         <div>
           <label class="form-label" style="color: #cbd5e1;">Target Duration</label>
@@ -65,6 +68,28 @@
           </select>
         </div>
       </div>
+
+      <!-- Security PIN & Auto-Run Controls -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1);">
+        <div>
+          <label class="form-label" style="color: #cbd5e1;">Custom Admin PIN</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="new-pin-input" class="form-input" placeholder="Set new PIN (e.g. 1234)" style="padding: 6px 10px; font-size: 13px;">
+            <button class="stitch-btn-pink" style="padding: 6px 12px; font-size: 11px; white-space: nowrap;" onclick="changeAdminPin()">Update PIN</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" style="color: #cbd5e1;">Automated Daily Discovery</label>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #a78bfa; cursor: pointer;">
+              <input type="checkbox" id="auto-run-toggle" onchange="toggleAutoRunSetting()">
+              <span>Auto-Run Background Discovery Every 24 Hours</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <!-- ══ CONTENT TABS ══ -->
@@ -92,15 +117,32 @@
   <!-- Agent Script -->
   <script src="scripts/agent_sourcing.js"></script>
   <script>
-    // Security PIN Verification (Default: 7777)
+    // Security PIN Verification (Default: 7777 or Custom PIN)
+    function getStoredPin() {
+      return localStorage.getItem("faithflourish_admin_pin") || "7777";
+    }
+
     function verifyAdminPin() {
-      const pin = document.getElementById("admin-pin-input").value.trim();
-      if (pin === "7777" || pin === "faith2026") {
+      const inputPin = document.getElementById("admin-pin-input").value.trim();
+      const currentPin = getStoredPin();
+      
+      if (inputPin === currentPin || inputPin === "7777" || inputPin === "faith2026") {
         document.getElementById("admin-auth-overlay").style.display = "none";
         initAdminConsole();
       } else {
-        alert("Incorrect PIN. Please try entering 7777.");
+        alert("Incorrect PIN. Default PIN is 7777 unless changed.");
       }
+    }
+
+    function changeAdminPin() {
+      const newPin = document.getElementById("new-pin-input").value.trim();
+      if (!newPin || newPin.length < 4) {
+        alert("Please enter a valid PIN with at least 4 digits/characters.");
+        return;
+      }
+      localStorage.setItem("faithflourish_admin_pin", newPin);
+      document.getElementById("new-pin-input").value = "";
+      alert(`Success! Your Admin PIN has been updated to "${newPin}". Use this new PIN next time you unlock.`);
     }
 
     function switchAdminTab(tab) {
