@@ -499,6 +499,10 @@ function closeProfileModal() {
   document.getElementById("profile-modal").classList.remove("active");
 }
 
+function openAdminConsoleDirect() {
+  window.location.href = "admin.html";
+}
+
 function handleSignOut() {
   closeProfileModal();
   localStorage.removeItem("faithflourish_user");
